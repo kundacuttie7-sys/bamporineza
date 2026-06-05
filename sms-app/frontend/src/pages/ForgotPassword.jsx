@@ -1,9 +1,21 @@
-// Importa useState kugirango igenzure imiterere y'ifomu
+/**
+ * ES Module | src/pages/ForgotPassword.jsx
+ * Step 1 of the password reset flow. Sends the username to the API,
+ * receives a 6-digit token in the response, and displays it for the user to copy.
+ *
+ * No custom hooks used (uses useState only).
+ *
+ * Complex logic:
+ * - copyToken(): uses navigator.clipboard.writeText to copy the token,
+ *   then briefly shows "Copied!" feedback for 2 seconds using a setTimeout.
+ * - Token is shown directly in the browser (not emailed) — user must copy it
+ *   before navigating to the reset page.
+ */
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/client.js";
 
-// Paji ya Intambwe ya 1: gusaba token — mobile first
 export default function ForgotPassword() {
   const [username, setUsername] = useState("");
   const [token, setToken] = useState("");
@@ -24,6 +36,7 @@ export default function ForgotPassword() {
     } finally { setLoading(false); }
   };
 
+  // Copy token to clipboard and show brief confirmation
   const copyToken = () => {
     navigator.clipboard.writeText(token).then(() => {
       setCopied(true);
@@ -33,7 +46,6 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-screen bg-sidebar flex flex-col">
-      {/* Top brand strip */}
       <div className="px-6 pt-10 pb-6 text-center">
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-accent text-accent-text text-2xl font-black mb-3 shadow-lg">
           🔑
@@ -42,12 +54,10 @@ export default function ForgotPassword() {
         <p className="text-sm text-white/60 mt-1">Step 1 of 2 — Get your reset token</p>
       </div>
 
-      {/* Content card */}
       <div className="flex-1 bg-surface rounded-t-3xl px-6 pt-8 pb-10">
         <div className="w-full max-w-sm mx-auto space-y-5">
 
           {!token ? (
-            /* ── Step 1 form ───────────────────────────────────── */
             <form onSubmit={submit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">
@@ -76,9 +86,8 @@ export default function ForgotPassword() {
               </button>
             </form>
           ) : (
-            /* ── Token display ─────────────────────────────────── */
             <div className="space-y-4">
-              {/* Token box */}
+              {/* Token display box */}
               <div className="rounded-2xl bg-white border-2 border-accent p-6 text-center shadow-sm">
                 <p className="text-xs font-semibold text-muted uppercase tracking-widest mb-3">
                   Your Reset Token (valid 15 min)
@@ -88,7 +97,6 @@ export default function ForgotPassword() {
                 </p>
               </div>
 
-              {/* Copy button */}
               <button
                 type="button"
                 onClick={copyToken}
@@ -99,12 +107,10 @@ export default function ForgotPassword() {
                 {copied ? "✓ Copied to clipboard!" : "Copy Token"}
               </button>
 
-              {/* Warning */}
               <div className="rounded-xl bg-yellow-50 border border-yellow-200 px-4 py-3 text-sm text-yellow-800">
                 ⚠️ Copy this token now — it will <strong>not</strong> be shown again and expires in <strong>15 minutes</strong>.
               </div>
 
-              {/* Continue button */}
               <Link
                 to="/reset-password"
                 className="block w-full text-center rounded-xl bg-ink text-white py-4 text-base font-bold active:scale-95 transition"

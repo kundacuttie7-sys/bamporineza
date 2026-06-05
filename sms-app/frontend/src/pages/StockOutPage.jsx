@@ -1,11 +1,28 @@
-// Importa useEffect na useState
+/**
+ * ES Module | src/pages/StockOutPage.jsx
+ * Manage StockOut records — list, add, edit, delete, and search.
+ *
+ * Custom hooks used:
+ * - useAuth() — provides: { isAdmin }. Used to conditionally show the Delete button.
+ *
+ * Tailwind responsive breakpoints used:
+ * - md:hidden          — show mobile card list only below md
+ * - hidden md:block    — show desktop table only on md+
+ * - grid-cols-1 md:grid-cols-2 — single column on mobile, two on md+
+ * - md:col-span-2      — StockIn item select spans full width on md+
+ *
+ * Complex logic:
+ * - loadStockIns(): fetches all StockIn records to populate the item dropdown.
+ *   Called once on mount alongside load().
+ * - submit(): branches between PUT (edit) and POST (create) based on editId state.
+ */
+
 import { useEffect, useState } from "react";
 import api from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
 const empty = { quantityOut: "", stockOutDate: "", stockInID: "" };
 
-// Paji ishinzwe gucunga ibintu byavuye mu bubiko — mobile first
 export default function StockOutPage() {
   const [form, setForm] = useState(empty);
   const [rows, setRows] = useState([]);
@@ -22,7 +39,7 @@ export default function StockOutPage() {
     try {
       const { data } = await api.get("/stockin");
       setStockIns(data);
-    } catch { /* silent */ }
+    } catch { /* silent — dropdown just stays empty */ }
   };
 
   const load = async (q = "") => {
@@ -79,7 +96,6 @@ export default function StockOutPage() {
   return (
     <div className="space-y-5">
 
-      {/* ── Page header ─────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-ink">Stock Out</h2>
@@ -94,18 +110,17 @@ export default function StockOutPage() {
         </button>
       </div>
 
-      {/* ── Form ────────────────────────────────────────────────────── */}
       {(formOpen || editId) && (
         <form onSubmit={submit} className="bg-card rounded-2xl border border-line p-5 space-y-4">
           <h3 className="font-semibold text-ink text-sm">
             {editId ? "Edit Record" : "New Stock Out Record"}
           </h3>
 
+          {/* grid-cols-1 on mobile, 2 columns on md+ */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* md:col-span-2 — full width on md+ */}
             <div className="md:col-span-2">
-              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">
-                Stock In Item *
-              </label>
+              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Stock In Item *</label>
               <select className={ic} value={form.stockInID} onChange={(e) => setField("stockInID", e.target.value)}>
                 <option value="">Select item</option>
                 {stockIns.map((s) => (
@@ -117,16 +132,12 @@ export default function StockOutPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">
-                Quantity Out *
-              </label>
+              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Quantity Out *</label>
               <input type="number" min="1" className={ic} value={form.quantityOut} onChange={(e) => setField("quantityOut", e.target.value)} />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">
-                Stock Out Date *
-              </label>
+              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Stock Out Date *</label>
               <input type="date" className={ic} value={form.stockOutDate} onChange={(e) => setField("stockOutDate", e.target.value)} />
             </div>
           </div>
@@ -155,7 +166,6 @@ export default function StockOutPage() {
         </form>
       )}
 
-      {/* ── Search ──────────────────────────────────────────────────── */}
       <div className="relative">
         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted text-sm">🔍</span>
         <input
@@ -168,7 +178,7 @@ export default function StockOutPage() {
 
       <p className="text-xs text-muted font-medium">{rows.length} record(s) found</p>
 
-      {/* ── MOBILE: Cards ────────────────────────────────────────────── */}
+      {/* Mobile cards — hidden on md+ */}
       <div className="md:hidden space-y-3">
         {rows.length === 0 ? (
           <div className="bg-card rounded-2xl border border-line p-8 text-center text-muted text-sm">No records found.</div>
@@ -205,7 +215,7 @@ export default function StockOutPage() {
         ))}
       </div>
 
-      {/* ── DESKTOP: Table ───────────────────────────────────────────── */}
+      {/* Desktop table — hidden below md */}
       <div className="hidden md:block bg-card rounded-2xl border border-line overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">

@@ -1,14 +1,14 @@
-// Middleware isuzuma niba umukoresha ufite uruhare rwa admin
-// Ikoreshwa ku bikorwa bigenewe admin gusa (gusiba, gucunga abakoresha)
+/**
+ * ES Module | middleware/adminOnly.js
+ * Authorization middleware that restricts access to admin users only.
+ * Must be used after the auth middleware (requires req.user to be set).
+ */
+
 const adminOnly = (req, res, next) => {
-  // Suzuma niba uruhare rw'umukoresha ni admin
   if (req.user?.role !== "admin") {
-    // Niba si admin, mubuze kugera kuri iyi nzira
     return res.status(403).json({ message: "Access denied. Admins only." });
   }
-  // Admin yemerewe, komeza gusubiramo isaba
   next();
 };
 
-// Ohereza middleware nk'ibanze
 export default adminOnly;

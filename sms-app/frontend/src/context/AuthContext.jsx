@@ -1,19 +1,27 @@
-// Importa ibikenewe bya React kugirango irema no gukoresha imbonezamubano
+/**
+ * ES Module | src/context/AuthContext.jsx
+ * Global authentication context. Persists user session in localStorage.
+ *
+ * Exports:
+ * - AuthProvider  — wrap the app to provide auth state everywhere
+ * - useAuth()     — hook to access { user, token, login, logout, loading, isAuthenticated, isAdmin }
+ *
+ * Complex logic:
+ * - useEffect on mount: reads sms_user and sms_token from localStorage to restore
+ *   session after a page refresh before setting loading = false.
+ * - isAdmin: derived boolean — true only when user.role === "admin".
+ */
+
 import { createContext, useContext, useEffect, useState } from "react";
 
-// Rema imbonezamubano y'umukoresha izatangwa ku porogaramu yose
 const AuthContext = createContext(null);
 
-// Porogaramu itanga amakuru y'umukoresha ku porogaramu yose (Provider)
 export function AuthProvider({ children }) {
-  // Amakuru y'umukoresha uzinjiye (null niba atarayinjira)
   const [user, setUser] = useState(null);
-  // Token y'umukoresha uzinjiye
   const [token, setToken] = useState(null);
-  // Imiterere yo gutunganya: true mu gihe porogaramu itangira
   const [loading, setLoading] = useState(true);
 
-  // Mu gihe porogaramu itangira, suzuma niba amakuru y'umukoresha asanzwe abitswe
+  // Restore session from localStorage on first render
   useEffect(() => {
     const savedUser = localStorage.getItem("sms_user");
     const savedToken = localStorage.getItem("sms_token");
@@ -24,7 +32,6 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
-  // Porogaramu yo kwinjira: bika amakuru y'umukoresha na token
   const login = (userData, authToken) => {
     setUser(userData);
     setToken(authToken);
@@ -32,7 +39,6 @@ export function AuthProvider({ children }) {
     localStorage.setItem("sms_token", authToken);
   };
 
-  // Porogaramu yo gusohoka: siba amakuru yose y'umukoresha
   const logout = () => {
     setUser(null);
     setToken(null);
@@ -40,19 +46,19 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("sms_token");
   };
 
-  // Ifasha kumenya vuba niba umukoresha ufite uruhare rwa admin
-  const isAdmin = user?.role === "admin";
-
   return (
     <AuthContext.Provider value={{
-      user, token, login, logout, loading,
+      user,
+      token,
+      login,
+      logout,
+      loading,
       isAuthenticated: !!token,
-      isAdmin, // Erekana niba umukoresha ari admin
+      isAdmin: user?.role === "admin",
     }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-// Hook ifasha gutunga amakuru y'umukoresha aho ari hose mu porogaramu
 export const useAuth = () => useContext(AuthContext);

@@ -1,4 +1,24 @@
-// Importa useEffect na useState
+/**
+ * ES Module | src/pages/UsersPage.jsx
+ * Admin-only user management: create new accounts, change roles, and delete users.
+ *
+ * Custom hooks used:
+ * - useAuth()           — provides: { user: currentUser }. Used to mark and protect the logged-in user's row.
+ * - checkStrength()     — from usePasswordStrength.jsx. Scores password strength on the create form.
+ * - PasswordStrengthBar — from usePasswordStrength.jsx. Visual 4-segment strength indicator.
+ *
+ * Tailwind responsive breakpoints used:
+ * - md:hidden           — show mobile user cards only below md
+ * - hidden md:block     — show desktop table only on md+
+ * - grid-cols-1 md:grid-cols-3 — single column on mobile, three on md+
+ *
+ * Complex logic:
+ * - submit(): disabled until password is "strong" (score >= 3) via both the button's
+ *   disabled prop and a manual strength check before the API call.
+ * - changeRole(): calls PUT /users/:id/role inline via a select onChange — no separate save button.
+ * - Self-protection: rows where u.UserID === currentUser.id hide the role selector and delete button.
+ */
+
 import { useEffect, useState } from "react";
 import api from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -6,7 +26,6 @@ import { checkStrength, PasswordStrengthBar } from "../hooks/usePasswordStrength
 
 const empty = { username: "", password: "", role: "manager" };
 
-// Paji ishinzwe gucunga abakoresha — mobile first (admin gusa)
 export default function UsersPage() {
   const [form, setForm] = useState(empty);
   const [users, setUsers] = useState([]);
@@ -47,6 +66,7 @@ export default function UsersPage() {
     } finally { setLoading(false); }
   };
 
+  // Inline role change — triggered directly by select onChange
   const changeRole = async (id, newRole) => {
     setError(""); setMessage("");
     try {
@@ -75,7 +95,6 @@ export default function UsersPage() {
   return (
     <div className="space-y-5">
 
-      {/* ── Page header ─────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-ink">User Management</h2>
@@ -90,19 +109,17 @@ export default function UsersPage() {
         </button>
       </div>
 
-      {/* ── Create user form ─────────────────────────────────────────── */}
       {formOpen && (
         <form onSubmit={submit} className="bg-card rounded-2xl border border-line p-5 space-y-4">
           <h3 className="font-semibold text-ink text-sm">Create New User</h3>
 
+          {/* grid-cols-1 on mobile, 3 columns on md+ */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Username */}
             <div>
               <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Username *</label>
               <input className={ic} placeholder="Enter username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
             </div>
 
-            {/* Password + strength */}
             <div>
               <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Password *</label>
               <div className="relative">
@@ -121,10 +138,10 @@ export default function UsersPage() {
                   {showPwd ? "Hide" : "Show"}
                 </button>
               </div>
+              {/* PasswordStrengthBar — 4-segment visual strength indicator */}
               <PasswordStrengthBar password={form.password} />
             </div>
 
-            {/* Role */}
             <div>
               <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Role *</label>
               <select className={ic} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
@@ -147,13 +164,12 @@ export default function UsersPage() {
         </form>
       )}
 
-      {/* Success / error outside form */}
       {!formOpen && message && <p className="text-sm text-green-600">{message}</p>}
       {!formOpen && error && <p className="text-sm text-red-600">{error}</p>}
 
       <p className="text-xs text-muted font-medium">{users.length} user(s)</p>
 
-      {/* ── MOBILE: User cards ───────────────────────────────────────── */}
+      {/* Mobile user cards — hidden on md+ */}
       <div className="md:hidden space-y-3">
         {users.length === 0 ? (
           <div className="bg-card rounded-2xl border border-line p-8 text-center text-muted text-sm">No users found.</div>
@@ -161,7 +177,6 @@ export default function UsersPage() {
           <div key={u.UserID} className="bg-card rounded-2xl border border-line p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                {/* Avatar */}
                 <div className="w-10 h-10 rounded-xl bg-accent text-accent-text flex items-center justify-center text-sm font-black">
                   {u.User_Name?.charAt(0).toUpperCase()}
                 </div>
@@ -180,7 +195,6 @@ export default function UsersPage() {
 
             {u.UserID !== currentUser?.id && (
               <div className="flex gap-2">
-                {/* Change role select */}
                 <select
                   value={u.Role}
                   onChange={(e) => changeRole(u.UserID, e.target.value)}
@@ -202,7 +216,7 @@ export default function UsersPage() {
         ))}
       </div>
 
-      {/* ── DESKTOP: Table ───────────────────────────────────────────── */}
+      {/* Desktop table — hidden below md */}
       <div className="hidden md:block bg-card rounded-2xl border border-line overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">

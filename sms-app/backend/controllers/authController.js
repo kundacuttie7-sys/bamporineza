@@ -1,26 +1,35 @@
-// Importa bcryptjs kugirango ihindurane ijambo banga (hashing)
+/**
+ * ES Module | controllers/authController.js
+ * Handles user authentication: login, registration, and password reset flow.
+ *
+ * Complex logic:
+ * - passwordStrength(): scores a password 0–4 based on length, uppercase, numbers, and symbols.
+ *   Returns { score, label, strong } — "strong" is true only when score >= 3.
+ * - signToken(): signs a JWT with user id, username, and role. Expires in 8 hours.
+ * - forgotPassword(): generates a 6-digit numeric token, hashes it with bcrypt,
+ *   stores it in DB with a 15-min expiry (Unix ms), and returns the plain token to display in the browser.
+ * - resetPassword(): validates the plain token against the stored bcrypt hash,
+ *   checks expiry using Date.now() vs stored Unix ms, then updates the password.
+ */
+
 import bcrypt from "bcryptjs";
-// Importa jsonwebtoken kugirango irema no gusuzuma token
 import jwt from "jsonwebtoken";
-// Importa crypto kugirango irema token ihuye yo gusubiramo ijambo banga
 import crypto from "crypto";
-// Importa porogaramu ishinzwe gutunga database
 import { query } from "../config/db.js";
 
-// ── Porogaramu isuzuma imbaraga z'ijambo banga ──────────────────────────────
-// Subiza: { score: 0-4, label: 'Weak'|'Fair'|'Strong'|'Very Strong', strong: bool }
+// Score password strength: returns { score: 0-4, label, strong }
 export const passwordStrength = (pwd) => {
   let score = 0;
-  if (pwd.length >= 8) score++;                      // Inyuguti 8 cyangwa arenga
-  if (pwd.length >= 12) score++;                     // Inyuguti 12 cyangwa arenga (bonus)
-  if (/[A-Z]/.test(pwd)) score++;                   // Inzandiko nkuru
-  if (/[0-9]/.test(pwd)) score++;                   // Imibare
-  if (/[^A-Za-z0-9]/.test(pwd)) score++;            // Ibimenyetso bidasanzwe
+  if (pwd.length >= 8) score++;
+  if (pwd.length >= 12) score++;
+  if (/[A-Z]/.test(pwd)) score++;
+  if (/[0-9]/.test(pwd)) score++;
+  if (/[^A-Za-z0-9]/.test(pwd)) score++;
   const labels = ["Weak", "Weak", "Fair", "Strong", "Very Strong"];
   return { score, label: labels[Math.min(score, 4)], strong: score >= 3 };
 };
 
-// ── Porogaramu irema token nshya y'umukoresha uzinjiye ───────────────────────
+// Sign a JWT token for the authenticated user
 const signToken = (user) =>
   jwt.sign(
     { id: user.UserID, username: user.User_Name, role: user.Role },
@@ -28,7 +37,7 @@ const signToken = (user) =>
     { expiresIn: "8h" }
   );
 
-// ── Kwiyandikisha umukoresha mushya (admin gusa ashobora kubikora) ────────────
+// Register a new user (admin only)
 export const register = async (req, res) => {
   try {
     const { username, password, role } = req.body;
@@ -36,7 +45,6 @@ export const register = async (req, res) => {
     if (!username || !password)
       return res.status(400).json({ message: "Username and password are required." });
 
-    // Suzuma imbaraga z'ijambo banga: Strong cyangwa Very Strong gusa
     const strength = passwordStrength(password);
     if (!strength.strong)
       return res.status(400).json({
@@ -59,7 +67,7 @@ export const register = async (req, res) => {
   }
 };
 
-// ── Kwinjira mu sisitemu ──────────────────────────────────────────────────────
+// Login with username and password
 export const login = async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -86,8 +94,7 @@ export const login = async (req, res) => {
   }
 };
 
-// ── Intambwe ya 1: Saba token yo gusubiramo ijambo banga ─────────────────────
-// Umukoresha atanga izina → seriveri irema code ya nimero 6, iyereka mu maburasi
+// Step 1: Generate a 6-digit reset token and return it in the response
 export const forgotPassword = async (req, res) => {
   try {
     const { username } = req.body;
@@ -98,30 +105,26 @@ export const forgotPassword = async (req, res) => {
     if (!rows.length)
       return res.status(404).json({ message: "User not found." });
 
-    // Rema code ya nimero 6 ikeneye gukopiwa
     const plainToken = String(crypto.randomInt(100000, 999999));
-    // Hindura token mbere yo kuyibika mu database
     const hashedToken = await bcrypt.hash(plainToken, 10);
-    // Bika expiry nk'umubare wa milliseconds (UTC) kugirango timezones zitandukanye
-    const expiryMs = Date.now() + 15 * 60 * 1000;
+    const expiryMs = Date.now() + 15 * 60 * 1000; // 15 minutes from now
 
     await query(
       "UPDATE Users SET ResetToken = ?, ResetTokenExpiry = ? WHERE User_Name = ?",
       [hashedToken, expiryMs, username.trim()]
     );
 
-    // Ohereza token (plain) ku maburasi — umukoresha akopye
+    // Return plain token in response — user copies it from the browser
     return res.json({
       message: "Reset token generated. Copy it and use it to reset your password.",
-      resetToken: plainToken, // Erekana token ku maburasi gusa, ntiyoherezwa na email
+      resetToken: plainToken,
     });
-  } catch (err) {
+  } catch {
     return res.status(500).json({ message: "Server error." });
   }
 };
 
-// ── Intambwe ya 2: Koresha token gusubiramo ijambo banga ─────────────────────
-// Umukoresha atanga: izina + token yakopiwe + ijambo banga rishya
+// Step 2: Validate the token and set a new password
 export const resetPassword = async (req, res) => {
   try {
     const { username, resetToken, newPassword, confirmPassword } = req.body;
@@ -130,7 +133,6 @@ export const resetPassword = async (req, res) => {
     if (!resetToken) return res.status(400).json({ message: "Reset token is required." });
     if (!newPassword) return res.status(400).json({ message: "New password is required." });
 
-    // Suzuma imbaraga z'ijambo banga rishya
     const strength = passwordStrength(newPassword);
     if (!strength.strong)
       return res.status(400).json({
@@ -140,7 +142,6 @@ export const resetPassword = async (req, res) => {
     if (newPassword !== confirmPassword)
       return res.status(400).json({ message: "Passwords do not match." });
 
-    // Shakisha umukoresha na token ye mu database
     const rows = await query(
       "SELECT UserID, ResetToken, ResetTokenExpiry FROM Users WHERE User_Name = ?",
       [username.trim()]
@@ -150,20 +151,17 @@ export const resetPassword = async (req, res) => {
 
     const user = rows[0];
 
-    // Suzuma niba token ihari mu database
     if (!user.ResetToken)
       return res.status(400).json({ message: "No reset token found. Request a new one." });
 
-    // Suzuma niba token irarangiye (gereranya milliseconds za UTC)
+    // Compare current time against stored Unix ms expiry
     if (Date.now() > Number(user.ResetTokenExpiry))
       return res.status(400).json({ message: "Reset token has expired. Request a new one." });
 
-    // Suzuma niba token yatanzwe ihwanye n'iy'ibitswe
     const tokenMatch = await bcrypt.compare(String(resetToken), user.ResetToken);
     if (!tokenMatch)
       return res.status(400).json({ message: "Invalid reset token." });
 
-    // Hindura ijambo banga hanyuma usibe token
     const hash = await bcrypt.hash(newPassword, 10);
     await query(
       "UPDATE Users SET Password = ?, ResetToken = NULL, ResetTokenExpiry = NULL WHERE UserID = ?",

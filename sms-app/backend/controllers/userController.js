@@ -1,11 +1,18 @@
-// Importa porogaramu ishinzwe gutunga database
-import { query } from "../config/db.js";
-import bcrypt from "bcryptjs";
+/**
+ * ES Module | controllers/userController.js
+ * Admin-only user management: list all users, change roles, and delete accounts.
+ *
+ * Complex logic:
+ * - remove(): before deleting an admin, counts remaining admins to prevent
+ *   deleting the last one. Also blocks self-deletion.
+ * - updateRole(): blocks a user from changing their own role to prevent accidental lockout.
+ */
 
-// Porogaramu yo kubona abakoresha bose (admin gusa)
+import { query } from "../config/db.js";
+
+// Get all users (excluding passwords)
 export const getAll = async (_req, res) => {
   try {
-    // Fata abakoresha bose mu database, ntwereke ijambo banga
     const rows = await query(
       "SELECT UserID, User_Name, Role FROM Users ORDER BY UserID ASC"
     );
@@ -15,21 +22,18 @@ export const getAll = async (_req, res) => {
   }
 };
 
-// Porogaramu yo gusiba umukoresha (admin gusa)
+// Delete a user — prevents deleting the last admin or yourself
 export const remove = async (req, res) => {
   try {
-    // Buza gusiba account ya admin nkuru
     const target = await query("SELECT Role FROM Users WHERE UserID = ?", [req.params.id]);
     if (!target.length) return res.status(404).json({ message: "User not found." });
 
-    // Niba umukoresha usibwa ari admin, suzuma niba hari abandi admin
     if (target[0].Role === "admin") {
       const admins = await query("SELECT COUNT(*) AS cnt FROM Users WHERE Role = 'admin'");
       if (Number(admins[0].cnt) <= 1)
         return res.status(400).json({ message: "Cannot delete the last admin account." });
     }
 
-    // Buza gusiba account yawe ubwawe
     if (Number(req.params.id) === req.user.id)
       return res.status(400).json({ message: "You cannot delete your own account." });
 
@@ -41,14 +45,13 @@ export const remove = async (req, res) => {
   }
 };
 
-// Porogaramu yo guhindura uruhare rw'umukoresha (admin gusa)
+// Update a user's role — blocks changing your own role
 export const updateRole = async (req, res) => {
   try {
     const { role } = req.body;
     if (!["admin", "manager"].includes(role))
       return res.status(400).json({ message: "Role must be admin or manager." });
 
-    // Buza guhindura uruhare rwawe ubwawe
     if (Number(req.params.id) === req.user.id)
       return res.status(400).json({ message: "You cannot change your own role." });
 

@@ -1,3 +1,25 @@
+/**
+ * ES Module | src/components/AppLayout.jsx
+ * Main shell layout with sidebar (desktop) and bottom nav (mobile).
+ * Renders the current page via <Outlet />.
+ *
+ * Custom hooks used:
+ * - useAuth()     — from AuthContext. Provides: { user, logout, isAdmin }
+ * - useLocation() — from react-router-dom. Used to determine active bottom-nav item on mobile.
+ *
+ * Tailwind responsive breakpoints used:
+ * - lg:hidden        — hide mobile top bar / drawer on large screens
+ * - hidden lg:flex   — show desktop sidebar only on large screens
+ * - md:hidden        — hide mobile bottom nav on medium+ screens (lg:hidden on nav)
+ *
+ * Complex logic:
+ * - SidebarContent is defined as an inner component so it can be reused in both
+ *   the desktop sidebar and the mobile drawer without duplication.
+ * - menuOpen state controls the mobile drawer overlay and panel visibility.
+ * - isActive on bottom nav manually checks pathname because NavLink's "end" prop
+ *   behaves differently in a flat nav vs nested routes.
+ */
+
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -24,7 +46,6 @@ export default function AppLayout() {
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
-      {/* Sidebar header */}
       <div className="px-4 py-5 border-b border-white/10">
         <p className="text-xs text-accent/80 font-medium mb-0.5">DAB Enterprise LTD</p>
         <h1 className="text-base font-semibold text-white">Store Management</h1>
@@ -43,7 +64,6 @@ export default function AppLayout() {
         )}
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-0.5">
         {links.map((link) => (
           <NavLink
@@ -59,7 +79,6 @@ export default function AppLayout() {
         ))}
       </nav>
 
-      {/* Logout */}
       <div className="px-3 pb-4 border-t border-white/10 pt-3">
         <button
           type="button"
@@ -76,7 +95,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-surface text-ink">
 
-      {/* Mobile top bar */}
+      {/* Mobile top bar — hidden on lg+ */}
       <header className="lg:hidden sticky top-0 z-40 bg-sidebar flex items-center justify-between px-4 py-3 border-b border-white/10">
         <div>
           <p className="text-xs text-white/50">DAB Enterprise LTD</p>
@@ -94,7 +113,7 @@ export default function AppLayout() {
         </button>
       </header>
 
-      {/* Mobile drawer */}
+      {/* Mobile drawer overlay + panel */}
       {menuOpen && (
         <>
           <div className="lg:hidden fixed inset-0 z-50 bg-black/40" onClick={() => setMenuOpen(false)} />
@@ -113,7 +132,7 @@ export default function AppLayout() {
         </>
       )}
 
-      {/* Desktop sidebar */}
+      {/* Desktop sidebar + main content — visible on lg+ */}
       <div className="hidden lg:flex">
         <aside className="fixed inset-y-0 left-0 w-60 bg-sidebar z-30 flex flex-col border-r border-white/5">
           <SidebarContent />
@@ -123,12 +142,12 @@ export default function AppLayout() {
         </main>
       </div>
 
-      {/* Mobile content */}
+      {/* Mobile page content */}
       <main className="lg:hidden pb-20 px-4 pt-4">
         <Outlet />
       </main>
 
-      {/* Mobile bottom nav */}
+      {/* Mobile bottom nav — hidden on lg+ */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-sidebar border-t border-white/10 flex">
         {links.map((link) => {
           const isActive = link.to === "/" ? location.pathname === "/" : location.pathname.startsWith(link.to);

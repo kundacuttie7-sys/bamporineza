@@ -1,4 +1,22 @@
-// Importa useEffect na useState
+/**
+ * ES Module | src/pages/StockInPage.jsx
+ * Manage StockIn records — list, add, edit, delete, and search.
+ *
+ * Custom hooks used:
+ * - useAuth() — provides: { isAdmin }. Used to conditionally show the Delete button.
+ *
+ * Tailwind responsive breakpoints used:
+ * - md:hidden              — show mobile card list only below md
+ * - hidden md:block        — show desktop table only on md+
+ * - grid-cols-1 md:grid-cols-2 — single column on mobile, two columns on md+
+ * - md:col-span-2          — date field spans full width on md+
+ *
+ * Complex logic:
+ * - load(q): fetches records with optional search param. Called on mount and on every search input change.
+ * - startEdit(row): populates the form with existing record data and scrolls to top.
+ * - submit(): branches between PUT (edit) and POST (create) based on editId state.
+ */
+
 import { useEffect, useState } from "react";
 import api from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -10,7 +28,6 @@ const ITEMS = [
 
 const empty = { itemName: "", description: "", quantityIn: "", supplierName: "", stockInDate: "" };
 
-// Paji ishinzwe gucunga ibintu byinjiye mu bubiko — mobile first
 export default function StockInPage() {
   const [form, setForm] = useState(empty);
   const [rows, setRows] = useState([]);
@@ -19,7 +36,6 @@ export default function StockInPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  // Erekana/hisha ifomu ku murikano muto
   const [formOpen, setFormOpen] = useState(false);
   const { isAdmin } = useAuth();
 
@@ -79,13 +95,11 @@ export default function StockInPage() {
   return (
     <div className="space-y-5">
 
-      {/* ── Page header ─────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-ink">Stock In</h2>
           <p className="text-muted text-xs mt-0.5">Record items received into stock</p>
         </div>
-        {/* Butoni yo gufungura ifomu ku murikano muto */}
         <button
           type="button"
           onClick={() => { setFormOpen((v) => !v); setEditId(null); setForm(empty); }}
@@ -95,19 +109,16 @@ export default function StockInPage() {
         </button>
       </div>
 
-      {/* ── Form — erekana/hisha ku murikano muto ──────────────────── */}
       {(formOpen || editId) && (
         <form onSubmit={submit} className="bg-card rounded-2xl border border-line p-5 space-y-4">
           <h3 className="font-semibold text-ink text-sm">
             {editId ? "Edit Record" : "New Stock In Record"}
           </h3>
 
-          {/* Ifomu: inkingi 1 ku mobile, 2 ku md+ */}
+          {/* grid-cols-1 on mobile, 2 columns on md+ */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">
-                Item Name *
-              </label>
+              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Item Name *</label>
               <select className={ic} value={form.itemName} onChange={(e) => setField("itemName", e.target.value)}>
                 <option value="">Select item</option>
                 {ITEMS.map((i) => <option key={i} value={i}>{i}</option>)}
@@ -115,30 +126,23 @@ export default function StockInPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">
-                Description
-              </label>
+              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Description</label>
               <input className={ic} value={form.description} onChange={(e) => setField("description", e.target.value)} placeholder="Optional" />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">
-                Quantity In *
-              </label>
+              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Quantity In *</label>
               <input type="number" min="1" className={ic} value={form.quantityIn} onChange={(e) => setField("quantityIn", e.target.value)} />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">
-                Supplier Name *
-              </label>
+              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Supplier Name *</label>
               <input className={ic} value={form.supplierName} onChange={(e) => setField("supplierName", e.target.value)} />
             </div>
 
+            {/* md:col-span-2 — full width on md+ */}
             <div className="md:col-span-2">
-              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">
-                Stock In Date *
-              </label>
+              <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Stock In Date *</label>
               <input type="date" className={ic} value={form.stockInDate} onChange={(e) => setField("stockInDate", e.target.value)} />
             </div>
           </div>
@@ -167,7 +171,6 @@ export default function StockInPage() {
         </form>
       )}
 
-      {/* ── Search bar ──────────────────────────────────────────────── */}
       <div className="relative">
         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted text-sm">🔍</span>
         <input
@@ -178,15 +181,12 @@ export default function StockInPage() {
         />
       </div>
 
-      {/* ── Records count ────────────────────────────────────────────── */}
       <p className="text-xs text-muted font-medium">{rows.length} record(s) found</p>
 
-      {/* ── MOBILE: Card list ─────────────────────────────────────────── */}
+      {/* Mobile cards — hidden on md+ */}
       <div className="md:hidden space-y-3">
         {rows.length === 0 ? (
-          <div className="bg-card rounded-2xl border border-line p-8 text-center text-muted text-sm">
-            No records found.
-          </div>
+          <div className="bg-card rounded-2xl border border-line p-8 text-center text-muted text-sm">No records found.</div>
         ) : rows.map((row) => (
           <div key={row.StockInID} className="bg-card rounded-2xl border border-line p-4 space-y-2">
             <div className="flex items-start justify-between">
@@ -194,9 +194,7 @@ export default function StockInPage() {
                 <p className="font-bold text-ink text-sm">{row.ItemName}</p>
                 <p className="text-xs text-muted">{row.SupplierName}</p>
               </div>
-              <span className="text-xs bg-surface border border-line rounded-lg px-2 py-1 text-muted">
-                #{row.StockInID}
-              </span>
+              <span className="text-xs bg-surface border border-line rounded-lg px-2 py-1 text-muted">#{row.StockInID}</span>
             </div>
             <div className="grid grid-cols-3 gap-2 pt-1">
               <div className="bg-surface rounded-lg p-2 text-center">
@@ -215,28 +213,16 @@ export default function StockInPage() {
             {row.Description && <p className="text-xs text-muted">📝 {row.Description}</p>}
             <p className="text-xs text-muted">👤 {row.User_Name}</p>
             <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => startEdit(row)}
-                className="flex-1 rounded-xl border border-accent text-accent py-2.5 text-xs font-bold"
-              >
-                Edit
-              </button>
+              <button type="button" onClick={() => startEdit(row)} className="flex-1 rounded-xl border border-accent text-accent py-2.5 text-xs font-bold">Edit</button>
               {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => remove(row.StockInID)}
-                  className="flex-1 rounded-xl border border-red-300 text-red-600 py-2.5 text-xs font-bold"
-                >
-                  Delete
-                </button>
+                <button type="button" onClick={() => remove(row.StockInID)} className="flex-1 rounded-xl border border-red-300 text-red-600 py-2.5 text-xs font-bold">Delete</button>
               )}
             </div>
           </div>
         ))}
       </div>
 
-      {/* ── DESKTOP: Table ───────────────────────────────────────────── */}
+      {/* Desktop table — hidden below md */}
       <div className="hidden md:block bg-card rounded-2xl border border-line overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-surface text-left text-xs uppercase tracking-wide text-muted">

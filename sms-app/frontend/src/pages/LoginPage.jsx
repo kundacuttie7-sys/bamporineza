@@ -1,3 +1,15 @@
+/**
+ * ES Module | src/pages/LoginPage.jsx
+ * Login form page. Redirects to / if the user is already authenticated.
+ *
+ * Custom hooks used:
+ * - useAuth() — provides: { login, isAuthenticated, loading }
+ *
+ * Tailwind responsive breakpoints used:
+ * - md:flex md:items-center md:justify-center — centers the card on medium+ screens
+ * - md:bg-card md:rounded-xl md:shadow-sm md:p-8 md:border md:border-line — card styling on md+
+ */
+
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import api from "../api/client.js";
@@ -30,7 +42,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-sidebar flex flex-col">
-      {/* Brand header */}
       <div className="px-6 pt-12 pb-8 text-center">
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-accent text-accent-text text-xl font-bold mb-4">
           S
@@ -39,7 +50,6 @@ export default function LoginPage() {
         <p className="text-sm text-white/50 mt-1">Store Management System</p>
       </div>
 
-      {/* Form sheet */}
       <div className="flex-1 bg-surface rounded-t-2xl px-5 pt-8 pb-10 md:flex md:items-center md:justify-center md:rounded-none">
         <form
           onSubmit={submit}
@@ -82,9 +92,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {error && (
-            <p className="mt-3 text-sm text-red-600">{error}</p>
-          )}
+          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
           <button
             type="submit"
@@ -94,10 +102,7 @@ export default function LoginPage() {
             {submitting ? "Signing in…" : "Sign In"}
           </button>
 
-          <Link
-            to="/forgot-password"
-            className="mt-3 block text-center text-sm text-muted hover:text-ink"
-          >
+          <Link to="/forgot-password" className="mt-3 block text-center text-sm text-muted hover:text-ink">
             Forgot your password?
           </Link>
 

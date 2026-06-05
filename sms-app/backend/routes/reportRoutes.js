@@ -1,13 +1,14 @@
-// Importa Router ya express kugirango irema inzira za API
+/**
+ * ES Module | routes/reportRoutes.js
+ * Report routes (requires auth middleware).
+ * GET /api/reports?date=YYYY-MM-DD — generate daily stock status report
+ */
+
 import { Router } from "express";
-// Importa porogaramu ishinzwe gutanga raporo y'imiterere ya bubiko
 import { getReports } from "../controllers/reportController.js";
 
-// Rema router nshya
 const router = Router();
 
-// Inzira yo kubona raporo y'imiterere ya bubiko ku munsi runaka: GET /api/reports?date=YYYY-MM-DD
 router.get("/", getReports);
 
-// Ohereza router nk'ibanze
 export default router;

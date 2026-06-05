@@ -1,10 +1,23 @@
-// Importa useState kugirango igenzure imiterere y'ifomu
+/**
+ * ES Module | src/pages/ResetPassword.jsx
+ * Step 2 of the password reset flow. User provides username, the 6-digit token,
+ * and a new password. On success, redirects to /login after 2 seconds.
+ *
+ * Custom hooks used:
+ * - checkStrength()        — from usePasswordStrength.jsx. Scores password strength.
+ * - PasswordStrengthBar    — from usePasswordStrength.jsx. Visual strength indicator.
+ *
+ * Complex logic:
+ * - Submit is disabled until password is "strong" (score >= 3) to enforce policy.
+ * - useNavigate() redirects to /login via setTimeout after a successful reset,
+ *   giving the user time to read the success message.
+ */
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/client.js";
 import { checkStrength, PasswordStrengthBar } from "../hooks/usePasswordStrength.jsx";
 
-// Paji ya Intambwe ya 2: gukoresha token gusubiramo ijambo banga — mobile first
 export default function ResetPassword() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
@@ -45,7 +58,6 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen bg-sidebar flex flex-col">
-      {/* Top brand strip */}
       <div className="px-6 pt-10 pb-6 text-center">
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-accent text-accent-text text-2xl font-black mb-3 shadow-lg">
           🔒
@@ -54,17 +66,14 @@ export default function ResetPassword() {
         <p className="text-sm text-white/60 mt-1">Step 2 of 2 — Enter token &amp; new password</p>
       </div>
 
-      {/* Content card */}
       <div className="flex-1 bg-surface rounded-t-3xl px-6 pt-8 pb-10">
         <form onSubmit={submit} className="w-full max-w-sm mx-auto space-y-4">
 
-          {/* Username */}
           <div>
             <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Username</label>
             <input className={ic} placeholder="Your username" value={form.username} onChange={(e) => setField("username", e.target.value)} />
           </div>
 
-          {/* Reset token */}
           <div>
             <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Reset Token</label>
             <input
@@ -76,7 +85,6 @@ export default function ResetPassword() {
             />
           </div>
 
-          {/* New password */}
           <div>
             <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">New Password</label>
             <div className="relative">
@@ -95,10 +103,10 @@ export default function ResetPassword() {
                 {showPwd ? "Hide" : "Show"}
               </button>
             </div>
+            {/* PasswordStrengthBar — shows 4-segment color bar + label */}
             <PasswordStrengthBar password={form.newPassword} />
           </div>
 
-          {/* Confirm password */}
           <div>
             <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Confirm Password</label>
             <input
@@ -116,15 +124,9 @@ export default function ResetPassword() {
             )}
           </div>
 
-          {/* Error / success */}
-          {error && (
-            <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</div>
-          )}
-          {message && (
-            <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">{message}</div>
-          )}
+          {error && <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</div>}
+          {message && <div className="rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">{message}</div>}
 
-          {/* Submit */}
           <button
             type="submit"
             disabled={loading || !strength.strong}

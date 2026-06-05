@@ -1,32 +1,36 @@
-// Importa axios kugirango isabe API ya backend
+/**
+ * ES Module | src/api/client.js
+ * Configured Axios instance for all API calls to the backend.
+ *
+ * Complex logic:
+ * - Request interceptor: automatically attaches the JWT from localStorage as
+ *   "Authorization: Bearer <token>" on every outgoing request.
+ * - Response interceptor: on 401 (token expired or invalid), clears localStorage
+ *   and redirects to /login without requiring any component to handle it.
+ */
+
 import axios from "axios";
 
-// Rema imbonezamubano ya axios hamwe n'aderesi nkuru ya API
 const api = axios.create({ baseURL: "http://localhost:5555/api" });
 
-// Shyiramo token mu bisabwa byose mbere yo koherezwa ku seriveri
+// Attach JWT token to every request
 api.interceptors.request.use((config) => {
-  // Fata token ivuye mu bubiko bwa maburasi (localStorage)
   const token = localStorage.getItem("sms_token");
-  // Niba token ihari, iyongeraho mu umutwaro w'inyandiko Authorization
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// Suzuma ibisubizo bya seriveri: niba token yarangiye (401), sohoka vuba
+// On 401 response, clear session and redirect to login
 api.interceptors.response.use(
-  (response) => response, // Ibisubizo biza neza bisubizwa neza
+  (response) => response,
   (error) => {
-    // Niba seriveri isubije 401 (token yarangiye cg iya binyoma), sohoka
     if (error.response?.status === 401) {
       localStorage.removeItem("sms_token");
       localStorage.removeItem("sms_user");
-      // Subiza ku paji yo kwinjira
       window.location.href = "/login";
     }
     return Promise.reject(error);
   }
 );
 
-// Ohereza imbonezamubano ya API nk'ibanze
 export default api;

@@ -1,10 +1,29 @@
-// Importa useState
+/**
+ * ES Module | src/pages/ReportsPage.jsx
+ * Daily stock status report: shows items received, issued, and remaining for a selected date.
+ *
+ * No custom hooks used (uses useState only).
+ *
+ * Tailwind responsive breakpoints used:
+ * - md:hidden          — mobile item cards shown only below md
+ * - hidden md:block    — desktop table shown only on md+
+ * - grid-cols-3        — summary stat cards always in 3 columns
+ * - no-print           — Tailwind custom class (defined in index.css) hides controls when printing
+ * - print:block        — shows print-only header during window.print()
+ * - print-area         — custom class (index.css) applies print-friendly border and layout
+ *
+ * Complex logic:
+ * - totals: computed via Array.reduce() over report items to sum up
+ *   TotalQuantityIn, TotalQuantityOut, and RemainingQty for the summary cards.
+ * - window.print(): triggers the browser's native print dialog to print the report.
+ *   Print styles in index.css hide non-essential UI and format the table for paper.
+ */
+
 import { useState } from "react";
 import api from "../api/client.js";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-// Paji ya raporo y'imiterere ya bubiko — mobile first
 export default function ReportsPage() {
   const [date, setDate] = useState(today());
   const [report, setReport] = useState(null);
@@ -21,7 +40,7 @@ export default function ReportsPage() {
     } finally { setLoading(false); }
   };
 
-  // Igiteranyo cy'ibintu byose
+  // Sum all report rows into a single totals object for the summary cards
   const totals = report?.report?.reduce(
     (acc, r) => ({
       in: acc.in + r.TotalQuantityIn,
@@ -34,13 +53,12 @@ export default function ReportsPage() {
   return (
     <div className="space-y-5">
 
-      {/* ── Page header ─────────────────────────────────────────────── */}
       <div>
         <h2 className="text-xl font-bold text-ink">Daily Stock Report</h2>
         <p className="text-muted text-xs mt-0.5">Items received, issued and remaining</p>
       </div>
 
-      {/* ── Controls ────────────────────────────────────────────────── */}
+      {/* no-print — hidden when printing */}
       <div className="bg-card rounded-2xl border border-line p-5 no-print">
         <label className="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">
           Select Date
@@ -61,7 +79,6 @@ export default function ReportsPage() {
             {loading ? "…" : "Generate"}
           </button>
         </div>
-        {/* Print button — erekana niba raporo ihari */}
         {report && (
           <button
             type="button"
@@ -81,7 +98,7 @@ export default function ReportsPage() {
 
       {report && (
         <>
-          {/* ── Summary stat cards — mobile friendly ──────────────── */}
+          {/* Summary cards — always 3 columns */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-card rounded-2xl border border-line p-4 text-center">
               <p className="text-xs text-muted font-medium">Received</p>
@@ -99,13 +116,13 @@ export default function ReportsPage() {
             </div>
           </div>
 
-          {/* ── Print header (visible only when printing) ─────────── */}
+          {/* print:block — visible only when printing */}
           <div className="hidden print:block mb-4">
             <h1 className="text-xl font-black">DAB Enterprise LTD</h1>
             <p className="text-sm">Daily Stock Status Report — {report.date}</p>
           </div>
 
-          {/* ── MOBILE: Item cards ────────────────────────────────── */}
+          {/* Mobile item cards — hidden on md+ | print-area applies print styles */}
           <div className="md:hidden space-y-3 print-area">
             {report.report.length === 0 ? (
               <div className="bg-card rounded-2xl border border-line p-8 text-center text-muted text-sm">
@@ -115,9 +132,7 @@ export default function ReportsPage() {
               <div key={i} className="bg-card rounded-2xl border border-line p-4">
                 <div className="flex items-center justify-between mb-3">
                   <p className="font-bold text-ink text-sm">{row.ItemName}</p>
-                  <span className="text-xs text-muted bg-surface border border-line rounded-lg px-2 py-1">
-                    #{i + 1}
-                  </span>
+                  <span className="text-xs text-muted bg-surface border border-line rounded-lg px-2 py-1">#{i + 1}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="bg-green-50 rounded-xl p-2.5 text-center">
@@ -139,7 +154,7 @@ export default function ReportsPage() {
             ))}
           </div>
 
-          {/* ── DESKTOP: Table ────────────────────────────────────── */}
+          {/* Desktop table — hidden below md | print-area applies print styles */}
           <div className="hidden md:block bg-card rounded-2xl border border-line overflow-x-auto print-area">
             <div className="px-6 py-4 border-b border-line bg-surface flex justify-between items-center">
               <div>

@@ -1,19 +1,18 @@
-// Importa Router ya express kugirango irema inzira za API
+/**
+ * ES Module | routes/userRoutes.js
+ * Admin-only user management routes (requires auth + adminOnly middleware).
+ * GET    /api/users         — list all users
+ * PUT    /api/users/:id/role — change a user's role
+ * DELETE /api/users/:id     — delete a user
+ */
+
 import { Router } from "express";
-// Importa porogaramu zishinzwe gucunga abakoresha (admin gusa)
 import { getAll, remove, updateRole } from "../controllers/userController.js";
 
-// Rema router nshya
 const router = Router();
 
-// Inzira yo kubona abakoresha bose: GET /api/users
 router.get("/", getAll);
-
-// Inzira yo guhindura uruhare rw'umukoresha: PUT /api/users/:id/role
 router.put("/:id/role", updateRole);
-
-// Inzira yo gusiba umukoresha: DELETE /api/users/:id
 router.delete("/:id", remove);
 
-// Ohereza router nk'ibanze
 export default router;
