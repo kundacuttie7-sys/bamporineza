@@ -1,0 +1,56 @@
+/* Injiza Tailwind CSS */
+@import "tailwindcss";
+
+/* ── Color theme: Navy + Gold ───────────────────────────────────────────── */
+@theme {
+  --color-surface: #f0f4ff;
+  --color-card: #ffffff;
+  --color-ink: #1e2a4a;
+  --color-muted: #4b5a7a;
+  --color-line: #c7d2e8;
+  --color-sidebar: #1e2a4a;
+  --color-sidebar-text: #f0f4ff;
+  --color-accent: #f59e0b;
+  --color-accent-text: #1e2a4a;
+
+  /* Inter: professional business font */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* ── Base typography ─────────────────────────────────────────────────────── */
+html {
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 15px;          /* Slightly larger base — easier to read */
+  line-height: 1.6;          /* Comfortable reading line height */
+  letter-spacing: -0.01em;   /* Slight tightening — Inter looks better this way */
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: #1e2a4a;
+  background-color: #f0f4ff;
+}
+
+/* Inherit font for all form elements */
+input, select, button, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* ── Print styles ────────────────────────────────────────────────────────── */
+@media print {
+  .no-print, header, aside, nav, footer { display: none !important; }
+  body { background: white !important; color: black !important; font-size: 12px; }
+  .print-area { box-shadow: none !important; border: 1px solid #ccc !important; border-radius: 0 !important; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #ddd; padding: 6px 8px; }
+}
